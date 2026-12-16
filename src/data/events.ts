@@ -25,14 +25,24 @@ export type EventItem = {
 
 export const upcomingEvents: EventItem[] = [
   {
-    date: "Starts 8th of October 2026",
-    title: "CESS Software Training",
-    theme: "software",
-    text: "Master key industry software with our intensive 6-week hands-on program covering AutoCAD, Revit, and ProtaStructure. Designed specifically for engineering students, this course equips you with high-demand design and structural analysis skills to level up your technical expertise and elevate your career potential.",
+    photo: eventPhoto("CESS Fair and Flick", photos[0], "center 20%"),
+    date: "16th of December 2026 · 3PM – 9PM",
+    title: "CESS Fair & Flick",
+    tagline: "Games, good vibes and a film to end the night.",
+    text: "A relaxed evening hosted by the Civil Engineering Student Society at the Engineering Quadrangle. Come for the games and stay for the screening. Free and open to all, with no registration required.",
+    more: [
+      "Phase 1, Casual Hangout & Games: Karaoke, Sip and Paint, Jenga, card games and more.",
+      "Phase 2, The Main Screen: a film screening to wrap up the evening.",
+      "Venue: Engineering Quadrangle. Time: 3PM – 9PM. Admission: free, open to all.",
+    ],
   },
+];
+
+/** The "Past" tab appears once this has entries. */
+export const pastEvents: EventItem[] = [
   {
     photo: eventPhoto("HOD Games", photos[1], "center 0%"),
-    date: "Starts 23rd of November 2026",
+    date: "23rd of November 2026",
     title: "HOD Games",
     theme: "sport",
     previousEdition: "HOD Games 26",
@@ -44,9 +54,6 @@ export const upcomingEvents: EventItem[] = [
     ],
   },
 ];
-
-/** No past events have been supplied yet. The "Past" tab appears once this has entries. */
-export const pastEvents: EventItem[] = [];
 
 /**
  * Gallery folders. `photo` is the cover; add more to `photos` to show a fuller set

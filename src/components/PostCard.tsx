@@ -1,5 +1,6 @@
 import { clickable } from "../lib/clickable";
-import { formatPostDate, type Post } from "../lib/posts";
+import { linkProps } from "../lib/link";
+import { formatPostDate, postSlug, type Post } from "../lib/posts";
 import Icon from "./Icon";
 
 export default function PostCard({ post, onOpen }: { post: Post; onOpen: (post: Post) => void }) {
@@ -17,9 +18,9 @@ export default function PostCard({ post, onOpen }: { post: Post; onOpen: (post: 
         </div>
         <h3>{post.title}</h3>
         {post.subtitle && <p>{post.subtitle}</p>}
-        <span className="text-link">
+        <a className="text-link" {...linkProps(`/stories/${postSlug(post)}`, () => onOpen(post))}>
           Read more <Icon name="arrow" size={17} />
-        </span>
+        </a>
       </div>
     </article>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Post } from "../../api/posts";
+import { slugify } from "./slug";
 
 export type { Post };
 
@@ -41,3 +42,14 @@ export function usePosts(): PostsState {
 /** "2026-09-09T08:01:28.000Z" becomes "9 September 2026". */
 export const formatPostDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** The readable part of a post's address: the last part of its Substack link. */
+export const postSlug = (post: Post) => {
+  try {
+    const last = new URL(post.url).pathname.split("/").filter(Boolean).pop();
+    if (last) return last;
+  } catch {
+    // fall through to the title
+  }
+  return slugify(post.title);
+};

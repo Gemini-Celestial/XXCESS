@@ -7,7 +7,10 @@ import PageHero from "../components/PageHero";
 import SectionHeading from "../components/SectionHeading";
 import FeedbackForm from "../components/FeedbackForm";
 import { executives, formatPhone, phoneHref } from "../data/people";
+import { cesab, conference } from "../data/divisions";
 import { clickable } from "../lib/clickable";
+import { divisionDetail } from "../lib/details";
+import { linkProps } from "../lib/link";
 import type { OpenDetail, Navigate } from "../types";
 
 const coreValues = [
@@ -17,16 +20,6 @@ const coreValues = [
   { name: "Excellence", text: "Striving for top-tier academic performance, practical mastery, and administrative professionalism." },
   { name: "Leadership & Empowerment", text: "Mentoring students to become proactive industry leaders, problem-solvers, and innovators." },
   { name: "Collaboration", text: "Building strategic partnerships between academia, student bodies, and leading corporate organizations." },
-];
-
-const cesab = [
-  "The Civil Engineering Students Academic Board (CESAB) is established to support and improve academic performance, research skills, and professional development among students in the department.",
-  "It organizes tutorials, seminars, mentorship programs, industry-focused events, and other academic activities that help students better understand core courses and prepare for real engineering practice.",
-];
-
-const conference = [
-  "Annual student led conference hosted by NICE-SA UNILAG that serves as a bridge between classroom and professional world, and preparing undergraduates for real world engineering problems.",
-  "Focuses on Sustainability, Professional networking, industry integration and problem solving skills.",
 ];
 
 export default function AboutPage({ openDetail, onNavigate }: { openDetail: OpenDetail; onNavigate: Navigate }) {
@@ -111,28 +104,22 @@ export default function AboutPage({ openDetail, onNavigate }: { openDetail: Open
       <section className="section" id="subdivisions">
         <SectionHeading title="Our Subdivisions" />
         <div className="division-grid">
-          <article
-            className="clickable-card"
-            {...clickable(() => openDetail({ eyebrow: "SUB-DIVISION", title: "CESAB", body: cesab }))}
-          >
-            <img src={logoCesab} alt="CESAB" className="division-logo" width={312} height={120} />
-            <h3>CESAB</h3>
-            <p>{cesab[0]}</p>
-            <span className="text-link">
-              Learn more <Icon name="arrow" size={17} />
-            </span>
-          </article>
-          <article
-            className="clickable-card"
-            {...clickable(() => openDetail({ eyebrow: "SUB-DIVISION", title: "CESS Conference X.0", body: conference }))}
-          >
-            <img src={logoConference} alt="CESS Conference" className="division-logo" width={421} height={144} />
-            <h3>CESS Conference X.0</h3>
-            <p>{conference[0]}</p>
-            <span className="text-link">
-              Learn more <Icon name="arrow" size={17} />
-            </span>
-          </article>
+          {[
+            { title: "CESAB", logo: logoCesab, alt: "CESAB", w: 312, h: 120, text: cesab[0] },
+            { title: "CESS Conference X.0", logo: logoConference, alt: "CESS Conference", w: 421, h: 144, text: conference[0] },
+          ].map((d) => {
+            const open = () => openDetail(divisionDetail(d.title));
+            return (
+              <article className="clickable-card" key={d.title} {...clickable(open)}>
+                <img src={d.logo} alt={d.alt} className="division-logo" width={d.w} height={d.h} />
+                <h3>{d.title}</h3>
+                <p>{d.text}</p>
+                <a className="text-link" {...linkProps(divisionDetail(d.title).path, open)}>
+                  Learn more <Icon name="arrow" size={17} />
+                </a>
+              </article>
+            );
+          })}
         </div>
       </section>
 

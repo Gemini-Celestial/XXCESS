@@ -2,6 +2,12 @@ import { defineConfig, loadEnv, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import path from "node:path"
+import { site } from "./src/data/site"
+
+/** Puts the real site address into the %SITE_URL% placeholders of index.html. */
+function siteUrl(): Plugin {
+  return { name: "site-url", transformIndexHtml: (html) => html.split("%SITE_URL%").join(site.url) }
+}
 
 /**
  * Runs the files in /api while developing locally. On Vercel those files become server
@@ -30,7 +36,7 @@ function localApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localApi()],
+  plugins: [react(), tailwindcss(), localApi(), siteUrl()],
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },

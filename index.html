@@ -1,30 +1,64 @@
 <!doctype html>
 <html lang="en">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CESS Unilag | Civil Engineering Students’ Society</title>
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <link rel="shortcut icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <meta name="description"
-    content="The CESS Unilag website serves as a hub for Civil Engineering students, offering news, events, and resources while fostering community engagement and corporate partnerships." />
-  <meta property="og:title" content="CESS Unilag | Civil Engineering Students’ Society" />
-  <meta property="og:description"
-    content="A hub for Civil Engineering students at the University of Lagos: news, events, and partnerships." />
-  <!-- Keeps search engines out while the site is in development. REMOVE this tag and public/robots.txt's "Disallow" at launch. -->
-  <meta name="robots" content="noindex, nofollow" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;900&display=swap"
-    rel="stylesheet" />
-</head>
-
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#054f1c" />
+    <!-- The block between "seo:start" and "seo:end" is rewritten for every page when the site is built (scripts/prerender.mjs). -->
+    <!--seo:start-->
+    <title>CESS Unilag | Civil Engineering Students’ Society</title>
+    <meta name="description" content="The Civil Engineering Students’ Society (NICE-SA UNILAG), University of Lagos: events, news, academic resources, the lecture timetable, e-library and ways to get involved." />
+    <link rel="canonical" href="%SITE_URL%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CESS Unilag" />
+    <meta property="og:title" content="CESS Unilag | Civil Engineering Students’ Society" />
+    <meta property="og:description" content="The Civil Engineering Students’ Society (NICE-SA UNILAG), University of Lagos: events, news, academic resources, the lecture timetable, e-library and ways to get involved." />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CESS Unilag | Civil Engineering Students’ Society" />
+    <meta name="twitter:description" content="The Civil Engineering Students’ Society (NICE-SA UNILAG), University of Lagos: events, news, academic resources, the lecture timetable, e-library and ways to get involved." />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+    <!--seo:end-->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Civil Engineering Students’ Society (NICE-SA UNILAG)",
+        "alternateName": ["CESS Unilag", "CESS", "NICE-SA UNILAG"],
+        "url": "%SITE_URL%",
+        "logo": "%SITE_URL%/favicon.png",
+        "email": "nicesaunilag@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Department of Civil & Environmental Engineering, University of Lagos, Akoka",
+          "addressLocality": "Lagos",
+          "addressCountry": "NG"
+        },
+        "sameAs": [
+          "https://www.instagram.com/cessunilag",
+          "https://www.linkedin.com/company/nigerian-institution-of-civil-engineers-students-affiliate-unilag-chapter/",
+          "https://www.tiktok.com/@cessunilag",
+          "https://x.com/_cessunilag",
+          "https://cessunilag.substack.com"
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!--noscript-->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

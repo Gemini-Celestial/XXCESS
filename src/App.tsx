@@ -7,19 +7,70 @@ import ContactPage from "./pages/ContactPage";
 import DetailPage from "./pages/DetailPage";
 import HomePage from "./pages/HomePage";
 import InvolvedPage from "./pages/InvolvedPage";
-import PostPage from "./pages/PostPage";
+import PostRoute from "./pages/PostRoute";
 import ResourcesPage from "./pages/ResourcesPage";
 import StoriesPage from "./pages/StoriesPage";
-import type { Post } from "./lib/posts";
+import { postSlug, type Post } from "./lib/posts";
+import { pagePaths, parsePath, urlFor, type Route } from "./lib/routes";
+import { applyMeta, metaForRoute } from "./lib/pageMeta";
 import type { Detail, Navigate, OpenDetail, Page } from "./types";
 
+const here = () => window.location.pathname + window.location.hash;
+/** Adds a step to the browser history (so Back and shared links work), unless we are already there. */
+const push = (url: string) => {
+  if (here() !== url) window.history.pushState(null, "", url);
+};
+
+/** The page the address bar points at. An address the site doesn't have goes to the home page. */
+const initialRoute = (): Route => {
+  const route = parsePath(window.location.pathname);
+  if (!route) {
+    window.history.replaceState(null, "", "/");
+    return { page: "home" };
+  }
+  return route;
+};
+
+const parentOf = (route: Route): Page => (route.page === "detail" ? (route.detail?.path?.startsWith("/divisions") ? "about" : "activities") : route.page === "post" ? "stories" : "home");
+
+const scrollToSection = (section: string | null | undefined, smooth: boolean) => {
+  const el = section ? document.getElementById(section) : null;
+  const top = el ? el.getBoundingClientRect().top + window.scrollY - 90 : 0;
+  window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+};
+
 export default function App() {
-  const [page, setPage] = useState<Page>("home");
-  const [detail, setDetail] = useState<Detail | null>(null);
+  const [start] = useState(initialRoute);
+  const [page, setPage] = useState<Page>(start.page);
+  const [detail, setDetail] = useState<Detail | null>(start.detail ?? null);
   const [post, setPost] = useState<Post | null>(null);
+  const [slug, setSlug] = useState<string | null>(start.postSlug ?? null);
   // The page to return to when "Back" is pressed on a detail page.
-  const [previousPage, setPreviousPage] = useState<Page>("home");
-  const [resourceView, setResourceView] = useState<string | null>(null);
+  const [previousPage, setPreviousPage] = useState<Page>(parentOf(start));
+  const [resourceView, setResourceView] = useState<string | null>(start.resourceView ?? null);
+
+  // Browser Back/Forward buttons: show the page the address now points at.
+  useEffect(() => {
+    const onPop = () => {
+      const route = parsePath(window.location.pathname) ?? { page: "home" as Page };
+      setPage(route.page);
+      setDetail(route.detail ?? null);
+      setSlug(route.postSlug ?? null);
+      setPost(null);
+      setResourceView(route.resourceView ?? null);
+      if (route.page === "detail" || route.page === "post") setPreviousPage(parentOf(route));
+      requestAnimationFrame(() => scrollToSection(window.location.hash.slice(1), false));
+    };
+    window.addEventListener("popstate", onPop);
+    // Opening a link that ends in #section scrolls to that section.
+    if (window.location.hash) requestAnimationFrame(() => requestAnimationFrame(() => scrollToSection(window.location.hash.slice(1), false)));
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // Each page gets its own title, description and address for search engines and link previews.
+  useEffect(() => {
+    applyMeta(metaForRoute({ page, detail, post, resourceView }));
+  }, [page, detail, post, resourceView]);
 
   // Sections fade and slide up as they scroll into view. The hidden state is only applied by this script,
   // so the page stays fully visible if scripting fails or the visitor prefers reduced motion.
@@ -82,31 +133,32 @@ export default function App() {
   const navigate: Navigate = (target, section) => {
     // The Resources page is a set of cards: the section picks which card is open (none = the card list).
     if (target === "resources") setResourceView(section ?? null);
-    const scrollToTarget = (smooth: boolean) => {
-      const el = section ? document.getElementById(section) : null;
-      const top = el ? el.getBoundingClientRect().top + window.scrollY - 90 : 0;
-      window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
-    };
+    if (target !== "detail" && target !== "post") push(urlFor(target, section));
     if (target === page && target !== "resources") {
-      scrollToTarget(true);
+      scrollToSection(section, true);
       return;
     }
     setPage(target);
     // Wait for the new page (or opened card) to render, then jump to its section or the top.
-    if (section || target === "resources") requestAnimationFrame(() => requestAnimationFrame(() => scrollToTarget(false)));
+    if (section || target === "resources") requestAnimationFrame(() => requestAnimationFrame(() => scrollToSection(section, false)));
     else window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const openDetail: OpenDetail = (nextDetail) => {
     if (page !== "detail") setPreviousPage(page);
     setDetail(nextDetail);
-    navigate("detail");
+    setPage("detail");
+    push(nextDetail.path ?? pagePaths.home);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const openPost = (nextPost: Post) => {
     setPreviousPage("stories");
     setPost(nextPost);
-    navigate("post");
+    setSlug(postSlug(nextPost));
+    setPage("post");
+    push(`/stories/${postSlug(nextPost)}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const renderPage = () => {
@@ -124,29 +176,15 @@ export default function App() {
       case "contact":
         return <ContactPage />;
       case "post":
-        if (post) {
-          return (
-            <PostPage
-              post={post}
-              onBack={() => {
-                setPage(previousPage);
-                window.scrollTo({ top: 0 });
-              }}
-            />
-          );
-        }
-        return <StoriesPage onOpenPost={openPost} />;
+        return <PostRoute slug={slug} post={post} onBack={() => navigate(previousPage)} onOpenPost={openPost} />;
       case "detail":
         if (detail) {
           return (
             <DetailPage
               detail={detail}
-              onBack={() => {
-                setPage(previousPage);
-                window.scrollTo({ top: 0 });
-              }}
+              onBack={() => navigate(previousPage)}
               onContact={() => navigate("contact")}
-              onGallery={() => navigate("activities")}
+              onGallery={() => navigate("activities", "gallery")}
             />
           );
         }

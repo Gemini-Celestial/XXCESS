@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { site } from "../data/site";
+import { linkProps } from "../lib/link";
+import { urlFor } from "../lib/routes";
 import { subscribeOnSubstack } from "../lib/subscribe";
 import type { Navigate } from "../types";
 import Logo from "./Logo";
@@ -33,14 +35,15 @@ export default function Footer({ onNavigate }: { onNavigate: Navigate }) {
         <div className="footer-links">
           <div>
             <span>EXPLORE</span>
-            <button onClick={() => onNavigate("about")}>About us</button>
-            <button onClick={() => onNavigate("activities")}>Events</button>
-            <button onClick={() => onNavigate("stories")}>Stories</button>
+            <a {...linkProps(urlFor("about"), () => onNavigate("about"))}>About us</a>
+            <a {...linkProps(urlFor("activities"), () => onNavigate("activities"))}>Events</a>
+            <a {...linkProps(urlFor("stories"), () => onNavigate("stories"))}>Stories</a>
+            <a {...linkProps(urlFor("resources"), () => onNavigate("resources"))}>Resources</a>
           </div>
           <div>
             <span>CONNECT</span>
-            <button onClick={() => onNavigate("involved")}>Get involved</button>
-            <button onClick={() => onNavigate("contact")}>Contact Us</button>
+            <a {...linkProps(urlFor("involved"), () => onNavigate("involved"))}>Get involved</a>
+            <a {...linkProps(urlFor("contact"), () => onNavigate("contact"))}>Contact Us</a>
           </div>
         </div>
         <div className="footer-signup">

@@ -7,7 +7,7 @@ import SuccessPopup from "./SuccessPopup";
 
 const SUCCESS_MESSAGE = "Thanks for sending us a message, we'll be in touch soon";
 
-/** Contact form. The message is emailed to the society by the server function in api/contact.ts. */
+/** Contact form. The message is emailed to the society through Web3Forms (key in data/site.ts), or api/contact.ts when no key is set. */
 export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [sent, setSent] = useState(false);
@@ -23,12 +23,34 @@ export default function ContactForm() {
     }
     setStatus("sending");
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
-      });
-      if (!response.ok) throw new Error(`Contact request failed (${response.status})`);
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.company) {
+        // A spam robot filled the hidden field: pretend it worked and send nothing.
+      } else if (site.contactFormKey) {
+        // Web3Forms (web3forms.com) emails the message to the society.
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: site.contactFormKey,
+            subject: `CESS website: ${data.topic} (from ${data.name})`,
+            from_name: "CESS Website",
+            name: data.name,
+            email: data.email,
+            topic: data.topic,
+            message: data.message,
+          }),
+        });
+        const result = (await response.json().catch(() => null)) as { success?: boolean } | null;
+        if (!response.ok || !result?.success) throw new Error(`Contact request failed (${response.status})`);
+      } else {
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw new Error(`Contact request failed (${response.status})`);
+      }
       form.reset();
       setTopic("");
       setStatus("idle");

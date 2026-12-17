@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { navItems } from "../data/site";
+import { linkProps } from "../lib/link";
+import { urlFor } from "../lib/routes";
 import type { Navigate, Page } from "../types";
 import Button from "./Button";
 import Icon from "./Icon";
@@ -24,31 +26,30 @@ export default function Header({ page, onNavigate }: { page: Page; onNavigate: N
   return (
     <header className="site-header">
       <div className="header-inner">
-        <button className="logo-button" onClick={() => go("home")} aria-label="CESS home">
+        <a className="logo-button" {...linkProps("/", () => go("home"))} aria-label="CESS home">
           <Logo />
-        </button>
+        </a>
         <nav className={`nav ${mobileOpen ? "nav-open" : ""}`} aria-label="Main navigation">
           {navItems.map((item) => (
             <div className={`nav-group ${openGroup === item.label ? "open" : ""}`} key={item.label}>
-              <button
+              <a
                 className={`nav-link ${page === item.page ? "active" : ""}`}
-                aria-expanded={item.items ? openGroup === item.label : undefined}
-                onClick={() => {
+                {...linkProps(urlFor(item.page as Exclude<Page, "detail" | "post">), () => {
                   // In the phone menu a parent with a dropdown opens it; everywhere else it goes to the page.
                   if (item.items && window.matchMedia("(max-width: 1100px)").matches) {
                     setOpenGroup(openGroup === item.label ? null : item.label);
                   } else go(item.page);
-                }}
+                })}
               >
                 {item.label}
                 {item.items && <Icon name="chevron" size={14} />}
-              </button>
+              </a>
               {item.items && (
                 <div className="dropdown">
                   {item.items.map((sub) => (
-                    <button key={sub.label} onClick={() => go(item.page, sub.section)}>
+                    <a key={sub.label} {...linkProps(urlFor(item.page as Exclude<Page, "detail" | "post">, sub.section), () => go(item.page, sub.section))}>
                       {sub.label}
-                    </button>
+                    </a>
                   ))}
                 </div>
               )}

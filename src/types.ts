@@ -12,6 +12,8 @@ export type Detail = {
   meta?: string;
   /** Illustrated banner for the page. Without it, the bridge banner is used. */
   theme?: "sport" | "software";
+  /** The page address of this detail page, such as /events/hod-games. */
+  path?: string;
   /** Photos from the previous edition, taken from the gallery. */
   previous?: { title: string; photos: string[] };
 };

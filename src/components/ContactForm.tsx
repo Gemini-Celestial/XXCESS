@@ -24,7 +24,7 @@ export default function ContactForm() {
     setStatus("sending");
     try {
       const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      if (data.company) {
+      if (data.hp_check) {
         // A spam robot filled the hidden field: pretend it worked and send nothing.
       } else if (site.contactFormKey) {
         // Web3Forms (web3forms.com) emails the message to the society.
@@ -55,7 +55,8 @@ export default function ContactForm() {
       setTopic("");
       setStatus("idle");
       setSent(true);
-    } catch {
+    } catch (error) {
+      console.error(error);
       setStatus("error");
     }
   };
@@ -95,8 +96,8 @@ export default function ContactForm() {
         {/* Hidden from people; spam robots fill it in and the server then ignores the message. */}
         <div className="hp-field" aria-hidden="true">
           <label>
-            Company
-            <input name="company" tabIndex={-1} autoComplete="off" />
+            Leave this empty
+            <input name="hp_check" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
         <Button type="submit">
